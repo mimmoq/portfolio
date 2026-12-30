@@ -387,3 +387,26 @@ dialog>div{padding-block:3px}
  .music-credit br{display:none}
  .music-credit a+a{margin-left:1em}
 }
+
+.project-intro p{color:var(--body-text);font-size:clamp(17px,1.4vw,24px);letter-spacing:-.026em;line-height:1.4;max-width:56ch}
+.outside{display:inline-flex;align-items:center;min-height:44px;margin-top:8px;font-size:clamp(17px,1.35vw,25px);text-decoration:underline;text-underline-offset:.25em}
+.links .contact{text-decoration:none;flex-direction:column;align-items:flex-start;justify-content:center;font-size:clamp(20px,1.7vw,30px)}
+.links .contact.first{font-size:clamp(32px,3.4vw,60px);letter-spacing:-.05em}
+.links .contact small{font-size:var(--small);letter-spacing:0;color:var(--sub)}
+.chomp .spot video{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#111}
+.chomp section{margin-top:clamp(56px,7vw,120px)}
+.chomp h2{font-size:clamp(28px,3vw,54px);letter-spacing:-.05em;line-height:1.05}
+.chomp h3{font-size:clamp(22px,1.9vw,34px);letter-spacing:-.045em;margin-bottom:10px}
+.chomp h3 small{display:block;font-size:var(--small);letter-spacing:0;font-weight:400;color:var(--sub);margin-bottom:4px}
+.chomp section p{font-size:clamp(17px,1.3vw,22px);line-height:1.4;letter-spacing:-.02em;color:var(--body-text);max-width:48ch}
+.tool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:clamp(20px,4vw,72px);align-items:start;border-top:1px solid var(--rule);padding:clamp(18px,2vw,32px) 0}
+.chomp h2+.tool{margin-top:clamp(18px,2vw,32px)}
+.tool img{display:block;width:100%;height:auto}
+.plus-head{background:#ffd60a;color:#0a0a0a;padding:clamp(22px,4vw,64px);margin-bottom:clamp(18px,2vw,32px)}
+.chomp .plus-head h2{font-size:clamp(52px,8.5vw,150px);line-height:.9;margin-bottom:.25em}
+.chomp .plus-head p{color:#0a0a0a;font-size:clamp(18px,1.6vw,27px);max-width:52ch}
+.plus-head ol{list-style:none;display:flex;flex-wrap:wrap;gap:8px clamp(18px,2.4vw,40px);margin:clamp(18px,2vw,32px) 0;padding:14px 0;border-block:1px solid #0a0a0a;font-size:clamp(17px,1.3vw,22px)}
+.plus-head li b{display:block;font-size:1.2em;letter-spacing:-.04em}
+.made{display:grid;grid-template-columns:1fr 1fr;gap:28px 5vw;border-top:1px solid var(--rule);padding:clamp(18px,2vw,32px) 0 40px}
+.made h2{font-size:clamp(21px,1.7vw,34px);margin-bottom:12px}
+@media(max-width:700px){.tool,.made{grid-template-columns:1fr;gap:16px}}
