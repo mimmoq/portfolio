@@ -239,3 +239,116 @@ const musicCredits={"c":["BALDO!"],"d":["Drose","Blue Punisher · 18K, Silent Bo
     }
   }
 })();
+
+// Previews play while the cursor (or keyboard focus) is on them:
+// photographs slide one after the other, CHOMP plays its film without sound.
+(() => {
+  const still = matchMedia("(prefers-reduced-motion:reduce)");
+  const ease = "cubic-bezier(.65,0,.2,1)";
+  const SLIDE = 1000, HOLD = 950;
+  const wait = ms => new Promise(done => setTimeout(done, ms));
+  const stops = [];
+  for (const card of document.querySelectorAll("a[data-reel],a[data-film]")) {
+    const frame = card.querySelector("div");
+    const cover = frame.querySelector("img");
+    const ids = card.dataset.reel?.split(",");
+    let layer, run = 0, on = false, fade, index = -1, current;
+    const sheet = image => {
+      const box = document.createElement("i");
+      box.append(image);
+      return box;
+    };
+    const load = async id => {
+      const image = new Image();
+      const path = card.dataset.media + id;
+      image.alt = "";
+      image.sizes = Math.ceil(frame.clientWidth) + "px";
+      image.srcset = `${path}-sm.webp 720w, ${path}.webp 1600w`;
+      image.src = path + "-sm.webp";
+      await image.decode();
+      return sheet(image);
+    };
+    const show = visible => {
+      const from = layer ? getComputedStyle(layer).opacity : 0;
+      fade?.cancel();
+      layer.style.opacity = visible ? 1 : 0;
+      fade = layer.animate({opacity:[from, visible ? 1 : 0]}, {duration:visible ? 300 : 450, easing:"ease"});
+      return fade.finished.then(() => true, () => false);
+    };
+    async function slide(turn) {
+      if (!layer) {
+        layer = document.createElement("span");
+        layer.className = "reel";
+        const first = cover.cloneNode();
+        first.removeAttribute("loading");
+        current = sheet(first);
+        await first.decode().catch(() => {});
+        if (turn !== run) { layer = undefined; return; }
+        layer.append(current);
+        frame.append(layer);
+      } else show(true);
+      let failures = 0;
+      while (turn === run && failures <= ids.length) {
+        // -1 is the cover, so the loop passes through it again.
+        const target = index + 1 >= ids.length ? -1 : index + 1;
+        let next;
+        try {
+          if (target < 0) {
+            const image = cover.cloneNode();
+            image.removeAttribute("loading");
+            await image.decode();
+            next = sheet(image);
+          } else next = await load(ids[target]);
+          failures = 0;
+        } catch { index = target; failures++; continue; }
+        if (turn !== run) return;
+        index = target;
+        const old = current;
+        const timing = {duration:SLIDE, easing:ease, fill:"both"};
+        layer.append(next);
+        current = next;
+        old.animate({transform:["none","translateX(-100%)"]}, timing);
+        await next.animate({transform:["translateX(100%)","none"]}, timing).finished.catch(() => {});
+        old.remove();
+        if (turn === run) await wait(HOLD);
+      }
+    }
+    async function film(turn) {
+      if (!layer) {
+        layer = document.createElement("video");
+        layer.className = "reel";
+        Object.assign(layer, {muted:true, loop:true, playsInline:true, preload:"auto", tabIndex:-1});
+        layer.setAttribute("aria-hidden", "true");
+        layer.style.opacity = 0;
+        layer.src = card.dataset.film;
+        frame.append(layer);
+      }
+      try { await layer.play(); } catch { return; }
+      if (turn === run) show(true);
+    }
+    const start = () => {
+      if (on || still.matches || navigator.connection?.saveData) return;
+      on = true;
+      const turn = ++run;
+      (ids ? slide : film)(turn);
+    };
+    const stop = async () => {
+      if (!on) return;
+      on = false;
+      const turn = ++run;
+      if (!layer?.isConnected) return;
+      if (!await show(false) || turn !== run) return;
+      if (ids) { layer.remove(); layer = undefined; index = -1; }
+      else { layer.pause(); layer.currentTime = 0; }
+    };
+    const idle = () => { if (!card.matches(":hover") && !card.matches(":focus-visible")) stop(); };
+    // A finger has no hover: on touch the first tap simply opens the page.
+    card.addEventListener("pointerenter", event => { if (event.pointerType !== "touch") start(); });
+    card.addEventListener("pointerleave", idle);
+    card.addEventListener("focus", () => { if (card.matches(":focus-visible")) start(); });
+    card.addEventListener("blur", idle);
+    stops.push(stop);
+  }
+  addEventListener("pagehide", () => stops.forEach(stop => stop()));
+  still.addEventListener("change", () => { if (still.matches) stops.forEach(stop => stop()); });
+})();
